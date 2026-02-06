@@ -1,0 +1,107 @@
+﻿@{
+    ViewData["Title"] = "Search Financial Instruments";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4">Search Financial Markets</h1>
+
+    <!-- Search Form -->
+    <div class="card shadow-lg mb-4">
+        <div class="card-body p-4">
+            <form asp-controller="Home" asp-action="Search" method="post" class="row g-3">
+                <div class="col-md-8">
+                    <div class="input-group input-group-lg">
+                        <span class="input-group-text">
+                            <i class="fas fa-search"></i>
+                        </span>
+                        <input type="text" class="form-control" name="query"
+                               placeholder="Search stocks (AAPL), currencies (EUR/USD), commodities (GC=F)"
+                               value="@ViewData["Query"]" required>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select form-select-lg" name="type">
+                        <option value="stock" selected>Stocks</option>
+                        <option value="currency">Currencies</option>
+                        <option value="commodity">Commodities</option>
+                        <option value="all">All Types</option>
+                    </select>
+                </div>
+                <div class="col-md-1">
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Error Message -->
+            @if (ViewData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger mt-3" role="alert">
+                    @ViewData["ErrorMessage"]
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Search Tips -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-lightbulb"></i> Search Tips</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-check text-success me-2"></i> Use stock symbols: <strong>AAPL</strong>, <strong>MSFT</strong>, <strong>GOOGL</strong></li>
+                        <li><i class="fas fa-check text-success me-2"></i> Currency pairs: <strong>EUR/USD</strong>, <strong>GBP/USD</strong>, <strong>USD/JPY</strong></li>
+                        <li><i class="fas fa-check text-success me-2"></i> Commodities: <strong>GC=F</strong> (Gold), <strong>CL=F</strong> (Oil)</li>
+                        <li><i class="fas fa-check text-success me-2"></i> Cryptocurrencies: <strong>BTC/USD</strong>, <strong>ETH/USD</strong></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-bolt"></i> Quick Search</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <button class="btn btn-outline-primary w-100 mb-2" onclick="quickSearch('AAPL')">
+                                <i class="fab fa-apple"></i> Apple
+                            </button>
+                            <button class="btn btn-outline-success w-100 mb-2" onclick="quickSearch('EUR/USD')">
+                                <i class="fas fa-euro-sign"></i> EUR/USD
+                            </button>
+                        </div>
+                        <div class="col-6">
+                            <button class="btn btn-outline-warning w-100 mb-2" onclick="quickSearch('GC=F')">
+                                <i class="fas fa-gem"></i> Gold
+                            </button>
+                            <button class="btn btn-outline-danger w-100 mb-2" onclick="quickSearch('CL=F')">
+                                <i class="fas fa-gas-pump"></i> Oil
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function quickSearch(query) {
+            document.querySelector('input[name="query"]').value = query;
+            document.querySelector('form').submit();
+        }
+
+        // Auto-focus search input
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelector('input[name="query"]').focus();
+        });
+    </script>
+}

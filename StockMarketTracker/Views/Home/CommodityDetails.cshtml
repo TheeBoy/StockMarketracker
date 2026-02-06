@@ -1,0 +1,175 @@
+﻿@model StockMarketTracker.Models.Commodity
+
+@{
+    ViewData["Title"] = $"{Model.Name} - Commodity Details";
+}
+
+<div class="container mt-4">
+    <!-- Back Button -->
+    <a href="@Url.Action("Search", "Home")" class="btn btn-outline-secondary mb-3">
+        <i class="fas fa-arrow-left"></i> Back to Search
+    </a>
+
+    <!-- Commodity Header -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="display-5">
+                        @Model.Name
+                        <span class="fs-4 text-muted">(@Model.Symbol)</span>
+                    </h1>
+                    <div class="d-flex align-items-center">
+                        <h2 class="@(Model.Change >= 0 ? "positive" : "negative") me-3 mb-0">
+                            $@Model.Price.ToString("N2")
+                        </h2>
+                        <div>
+                            @if (Model.Change != 0)
+                            {
+                                <span class="badge @(Model.Change >= 0 ? "bg-success" : "bg-danger") fs-6">
+                                    @(Model.Change >= 0 ? "+" : "")@Model.Change.ToString("N2")
+                                    (@(Model.ChangePercent >= 0 ? "+" : "")@Model.ChangePercent.ToString("N2")%)
+                                </span>
+                            }
+                            <p class="text-muted small mb-0">@Model.Unit · Commodities</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 text-end">
+                    <button class="btn btn-outline-warning">
+                        <i class="far fa-star"></i> Add to Watchlist
+                    </button>
+                    <button class="btn btn-outline-info" onclick="refreshData()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Commodity Details -->
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Commodity Information -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Commodity Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-striped">
+                                <tr>
+                                    <th>Symbol</th>
+                                    <td class="text-end">@Model.Symbol</td>
+                                </tr>
+                                <tr>
+                                    <th>Name</th>
+                                    <td class="text-end">@Model.Name</td>
+                                </tr>
+                                <tr>
+                                    <th>Price</th>
+                                    <td class="text-end fw-bold">$@Model.Price.ToString("N2")</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-striped">
+                                <tr>
+                                    <th>Unit</th>
+                                    <td class="text-end">@Model.Unit</td>
+                                </tr>
+                                <tr>
+                                    <th>Change</th>
+                                    <td class="text-end @(Model.Change >= 0 ? "positive" : "negative")">
+                                        @(Model.Change >= 0 ? "+" : "")@Model.Change.ToString("N2")
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Last Updated</th>
+                                    <td class="text-end">@Model.LastUpdated.ToString("MMM dd, yyyy HH:mm")</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Commodity Description -->
+                    <div class="mt-4">
+                        <h6>About @Model.Name</h6>
+                        <p class="text-muted">
+                            @if (Model.Symbol == "GC=F")
+                            {
+                                <text>Gold is a precious metal that has been used as a store of value for centuries. It's traded on commodities exchanges and is often seen as a hedge against inflation.</text>
+                            }
+                            else if (Model.Symbol == "SI=F")
+                            {
+                                <text>Silver is a precious metal used both as an investment and in industrial applications. It's more volatile than gold but often follows similar market trends.</text>
+                            }
+                            else if (Model.Symbol == "CL=F")
+                            {
+                                <text>Crude oil is the world's most actively traded commodity. West Texas Intermediate (WTI) crude oil is a specific grade traded on the New York Mercantile Exchange.</text>
+                            }
+                            else
+                            {
+                                <text>Commodities are basic goods used in commerce that are interchangeable with other goods of the same type. They are often used as inputs in the production of other goods or services.</text>
+                            }
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Commodities -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-fire"></i> Popular Commodities</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        <a href="@Url.Action("CommodityDetails", "Home", new { symbol = "GC=F" })"
+                           class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <strong>Gold</strong>
+                                <span class="positive">$1,950.75</span>
+                            </div>
+                            <small class="text-muted">GC=F · per ounce</small>
+                        </a>
+                        <a href="@Url.Action("CommodityDetails", "Home", new { symbol = "SI=F" })"
+                           class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <strong>Silver</strong>
+                                <span class="negative">$23.45</span>
+                            </div>
+                            <small class="text-muted">SI=F · per ounce</small>
+                        </a>
+                        <a href="@Url.Action("CommodityDetails", "Home", new { symbol = "CL=F" })"
+                           class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <strong>Crude Oil</strong>
+                                <span class="positive">$78.90</span>
+                            </div>
+                            <small class="text-muted">CL=F · per barrel</small>
+                        </a>
+                        <a href="@Url.Action("CommodityDetails", "Home", new { symbol = "NG=F" })"
+                           class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <strong>Natural Gas</strong>
+                                <span class="negative">$2.85</span>
+                            </div>
+                            <small class="text-muted">NG=F · per MMBtu</small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function refreshData() {
+            location.reload();
+        }
+    </script>
+}

@@ -1,0 +1,202 @@
+﻿@model StockMarketTracker.Models.Stock
+
+@{
+    ViewData["Title"] = $"{Model.Symbol} - Stock Details";
+}
+
+<div class="container mt-4">
+    <!-- Back Button -->
+    <a href="@Url.Action("Search", "Home")" class="btn btn-outline-secondary mb-3">
+        <i class="fas fa-arrow-left"></i> Back to Search
+    </a>
+
+    <!-- Stock Header -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="display-5">
+                        @Model.Symbol
+                        <span class="fs-4 text-muted">(@Model.Name)</span>
+                    </h1>
+                    <div class="d-flex align-items-center">
+                        <h2 class="@(Model.Change >= 0 ? "positive" : "negative") me-3 mb-0">
+                            $@Model.Price.ToString("N2")
+                        </h2>
+                        <div>
+                            <span class="badge @(Model.Change >= 0 ? "bg-success" : "bg-danger") fs-6">
+                                @(Model.Change >= 0 ? "+" : "")@Model.Change.ToString("N2")
+                                (@(Model.ChangePercent >= 0 ? "+" : "")@Model.ChangePercent.ToString("N2")%)
+                            </span>
+                            <p class="text-muted small mb-0">@Model.Currency · Today</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 text-end">
+                    <button class="btn btn-outline-primary">
+                        <i class="far fa-star"></i> Add to Watchlist
+                    </button>
+                    <button class="btn btn-outline-info" onclick="refreshData()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stock Details -->
+    <div class="row">
+        <!-- Key Statistics -->
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-line"></i> Key Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-striped">
+                                <tr>
+                                    <th>Previous Close</th>
+                                    <td class="text-end">$@Model.PreviousClose.ToString("N2")</td>
+                                </tr>
+                                <tr>
+                                    <th>Open</th>
+                                    <td class="text-end">$@Model.Open.ToString("N2")</td>
+                                </tr>
+                                <tr>
+                                    <th>Day's Range</th>
+                                    <td class="text-end">$@Model.Low.ToString("N2") - $@Model.High.ToString("N2")</td>
+                                </tr>
+                                <tr>
+                                    <th>52 Week Range</th>
+                                    <td class="text-end">$@Model.Week52Low.ToString("N2") - $@Model.Week52High.ToString("N2")</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-striped">
+                                <tr>
+                                    <th>Volume</th>
+                                    <td class="text-end">@Model.Volume.ToString("N0")</td>
+                                </tr>
+                                <tr>
+                                    <th>Market Cap</th>
+                                    <td class="text-end">
+                                        @if (Model.MarketCap > 0)
+                                        {
+                                            <span>@((Model.MarketCap / 1000000000).ToString("N2"))B</span>
+                                        }
+                                        else
+                                        {
+                                            <span>N/A</span>
+                                        }
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Currency</th>
+                                    <td class="text-end">@Model.Currency</td>
+                                </tr>
+                                <tr>
+                                    <th>Last Updated</th>
+                                    <td class="text-end">@Model.LastUpdated.ToString("MMM dd, yyyy HH:mm")</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart Placeholder -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-area"></i> Price Chart</h5>
+                </div>
+                <div class="card-body">
+                    <div id="stockChart" style="height: 300px; background: #f8f9fa; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
+                        <div class="text-center">
+                            <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">Chart data would appear here with a real API</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Stocks & Actions -->
+        <div class="col-md-4">
+            <!-- Quick Actions -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-bolt"></i> Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary">
+                            <i class="fas fa-calculator"></i> Calculate Returns
+                        </button>
+                        <button class="btn btn-outline-success">
+                            <i class="fas fa-history"></i> View Historical Data
+                        </button>
+                        <button class="btn btn-outline-info">
+                            <i class="fas fa-file-alt"></i> View Financials
+                        </button>
+                        <button class="btn btn-outline-warning">
+                            <i class="fas fa-bell"></i> Set Price Alert
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Related Stocks -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-project-diagram"></i> Related Stocks</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        <a href="#" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <strong>MSFT</strong>
+                                <span class="positive">$330.75</span>
+                            </div>
+                            <small class="text-muted">Microsoft Corporation</small>
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <strong>GOOGL</strong>
+                                <span class="positive">$135.50</span>
+                            </div>
+                            <small class="text-muted">Alphabet Inc.</small>
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <strong>AMZN</strong>
+                                <span class="negative">$145.25</span>
+                            </div>
+                            <small class="text-muted">Amazon.com Inc.</small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function refreshData() {
+            location.reload();
+        }
+
+        // Simulate price updates
+        setInterval(function() {
+            // This would make an AJAX call to refresh data
+            // For demo, we just update the timestamp
+            $('.last-updated').html('<i class="fas fa-sync-alt fa-spin"></i> Updating...');
+            setTimeout(function() {
+                $('.last-updated').html('<i class="fas fa-sync-alt"></i> Last updated: ' + new Date().toLocaleString());
+            }, 1000);
+        }, 30000); // Every 30 seconds
+    </script>
+}

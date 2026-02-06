@@ -1,0 +1,171 @@
+﻿@{
+    ViewData["Title"] = "Stock Market Tracker";
+}
+
+<div class="container mt-4">
+    <!-- Hero Section -->
+    <div class="jumbotron bg-primary text-white p-5 rounded-3 mb-4">
+        <h1 class="display-4">Stock Market Tracker</h1>
+        <p class="lead">Track stocks, currencies, and commodities in real-time. Make informed investment decisions.</p>
+
+        <!-- Quick Search Box -->
+        <div class="search-box mt-4">
+            <form asp-controller="Home" asp-action="Search" method="post" class="row g-3">
+                <div class="col-md-8">
+                    <input type="text" class="form-control form-control-lg" name="query"
+                           placeholder="Enter symbol (e.g., AAPL, EUR/USD, GC=F)" required>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select form-select-lg" name="type">
+                        <option value="stock">Stock</option>
+                        <option value="currency">Currency</option>
+                        <option value="commodity">Commodity</option>
+                    </select>
+                </div>
+                <div class="col-md-1">
+                    <button type="submit" class="btn btn-light btn-lg w-100">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="fas fa-chart-line fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Stock Analysis</h5>
+                    <p class="card-text">Detailed charts and technical analysis for stocks.</p>
+                    <a href="#" onclick="searchStock('AAPL')" class="btn btn-primary">View Stocks</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="fas fa-money-bill-wave fa-3x text-success mb-3"></i>
+                    <h5 class="card-title">Currency Exchange</h5>
+                    <p class="card-text">Real-time forex rates and currency conversion.</p>
+                    <a href="#" onclick="searchCurrency('EUR/USD')" class="btn btn-success">View Forex</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="fas fa-gas-pump fa-3x text-warning mb-3"></i>
+                    <h5 class="card-title">Commodities</h5>
+                    <p class="card-text">Track gold, oil, and other commodity prices.</p>
+                    <a href="#" onclick="searchCommodity('GC=F')" class="btn btn-warning">View Commodities</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Market Overview -->
+    <h2 class="mb-3">Market Overview</h2>
+
+    <!-- Popular Stocks -->
+    <div class="card mb-4">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0"><i class="fas fa-star"></i> Popular Stocks</h5>
+        </div>
+        <div class="card-body">
+            <div class="row" id="popularStocks">
+                @if (ViewData["PopularStocks"] is List<StockMarketTracker.Models.Stock> stocks && stocks.Any())
+                {
+                    foreach (var stock in stocks)
+                    {
+                        <div class="col-md-3 mb-3">
+                            <div class="card stock-card h-100">
+                                <div class="card-body">
+                                    <h6 class="card-title">@stock.Symbol</h6>
+                                    <p class="card-text text-muted small">@stock.Name</p>
+                                    <h5 class="@(stock.Change >= 0 ? "positive" : "negative")">
+                                        $@stock.Price.ToString("N2")
+                                    </h5>
+                                    <p class="@(stock.Change >= 0 ? "positive" : "negative") mb-0">
+                                        @(stock.Change >= 0 ? "+" : "")@stock.Change.ToString("N2")
+                                        (@(stock.ChangePercent >= 0 ? "+" : "")@stock.ChangePercent.ToString("N2")%)
+                                    </p>
+                                    <a href="@Url.Action("StockDetails", "Home", new { symbol = stock.Symbol })"
+                                       class="btn btn-sm btn-outline-info mt-2">View Details</a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="col-12">
+                        <div class="alert alert-warning">
+                            Unable to load stock data. Please check your API configuration.
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Popular Currencies & Commodities -->
+    <div class="row">
+        <!-- Currencies -->
+        <div class="col-md-6">
+            <div class="card mb-4 h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-exchange-alt"></i> Major Currencies</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group" id="popularCurrencies">
+                        @if (ViewData["PopularCurrencies"] is List<StockMarketTracker.Models.Currency> currencies && currencies.Any())
+                        {
+                            foreach (var currency in currencies)
+                            {
+                                <a href="@Url.Action("CurrencyDetails", "Home", new { pair = currency.Code })"
+                                   class="list-group-item list-group-item-action">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">@currency.Code</h6>
+                                        <small>@currency.ExchangeRate.ToString("N4")</small>
+                                    </div>
+                                    <small>@currency.FromCurrency to @currency.ToCurrency</small>
+                                </a>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Commodities -->
+        <div class="col-md-6">
+            <div class="card mb-4 h-100">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-gem"></i> Popular Commodities</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group" id="popularCommodities">
+                        @if (ViewData["PopularCommodities"] is List<StockMarketTracker.Models.Commodity> commodities && commodities.Any())
+                        {
+                            foreach (var commodity in commodities)
+                            {
+                                <a href="@Url.Action("CommodityDetails", "Home", new { symbol = commodity.Symbol })"
+                                   class="list-group-item list-group-item-action">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">@commodity.Name</h6>
+                                        <span class="@(commodity.Change >= 0 ? "positive" : "negative")">
+                                            $@commodity.Price.ToString("N2")
+                                        </span>
+                                    </div>
+                                    <small class="text-muted">@commodity.Unit</small>
+                                </a>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

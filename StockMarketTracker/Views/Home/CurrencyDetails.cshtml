@@ -1,0 +1,202 @@
+﻿@model StockMarketTracker.Models.Currency
+
+@{
+    ViewData["Title"] = $"{Model.Code} - Currency Exchange";
+}
+
+<div class="container mt-4">
+    <!-- Back Button -->
+    <a href="@Url.Action("Search", "Home")" class="btn btn-outline-secondary mb-3">
+        <i class="fas fa-arrow-left"></i> Back to Search
+    </a>
+
+    <!-- Currency Header -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="display-5">
+                        @Model.FromCurrency / @Model.ToCurrency
+                        <span class="fs-4 text-muted">(@Model.Code)</span>
+                    </h1>
+                    <div class="d-flex align-items-center">
+                        <h2 class="@(Model.Change >= 0 ? "positive" : "negative") me-3 mb-0">
+                            @Model.ExchangeRate.ToString("N4")
+                        </h2>
+                        <div>
+                            @if (Model.Change != 0)
+                            {
+                                <span class="badge @(Model.Change >= 0 ? "bg-success" : "bg-danger") fs-6">
+                                    @(Model.Change >= 0 ? "+" : "")@Model.Change.ToString("N4")
+                                    (@(Model.ChangePercent >= 0 ? "+" : "")@Model.ChangePercent.ToString("N2")%)
+                                </span>
+                            }
+                            <p class="text-muted small mb-0">Exchange Rate · Forex</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 text-end">
+                    <button class="btn btn-outline-success">
+                        <i class="fas fa-calculator"></i> Converter
+                    </button>
+                    <button class="btn btn-outline-info" onclick="refreshData()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Currency Details -->
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Exchange Details -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Exchange Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-striped">
+                                <tr>
+                                    <th>Bid Price</th>
+                                    <td class="text-end">@Model.Bid.ToString("N4")</td>
+                                </tr>
+                                <tr>
+                                    <th>Ask Price</th>
+                                    <td class="text-end">@Model.Ask.ToString("N4")</td>
+                                </tr>
+                                <tr>
+                                    <th>Exchange Rate</th>
+                                    <td class="text-end fw-bold">@Model.ExchangeRate.ToString("N4")</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-striped">
+                                <tr>
+                                    <th>From Currency</th>
+                                    <td class="text-end">@Model.FromCurrency</td>
+                                </tr>
+                                <tr>
+                                    <th>To Currency</th>
+                                    <td class="text-end">@Model.ToCurrency</td>
+                                </tr>
+                                <tr>
+                                    <th>Last Updated</th>
+                                    <td class="text-end">@Model.LastUpdated.ToString("MMM dd, yyyy HH:mm")</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Currency Converter -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-calculator"></i> Currency Converter</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <label class="form-label">Amount</label>
+                            <input type="number" class="form-control" id="convertAmount" value="1" min="0.01" step="0.01">
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label">From</label>
+                            <select class="form-select" id="convertFrom">
+                                <option value="@Model.FromCurrency">@Model.FromCurrency</option>
+                                <option value="@Model.ToCurrency">@Model.ToCurrency</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button class="btn btn-primary w-100" onclick="convertCurrency()">
+                                <i class="fas fa-exchange-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-center">
+                        <h3 id="conversionResult">1 @Model.FromCurrency = @Model.ExchangeRate.ToString("N4") @Model.ToCurrency</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Currencies -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-globe"></i> Major Currency Pairs</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        <a href="@Url.Action("CurrencyDetails", "Home", new { pair = "EUR/USD" })"
+                           class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <strong>EUR/USD</strong>
+                                <span>1.0825</span>
+                            </div>
+                            <small class="text-muted">Euro / US Dollar</small>
+                        </a>
+                        <a href="@Url.Action("CurrencyDetails", "Home", new { pair = "GBP/USD" })"
+                           class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <strong>GBP/USD</strong>
+                                <span>1.2620</span>
+                            </div>
+                            <small class="text-muted">British Pound / US Dollar</small>
+                        </a>
+                        <a href="@Url.Action("CurrencyDetails", "Home", new { pair = "USD/JPY" })"
+                           class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <strong>USD/JPY</strong>
+                                <span>148.35</span>
+                            </div>
+                            <small class="text-muted">US Dollar / Japanese Yen</small>
+                        </a>
+                        <a href="@Url.Action("CurrencyDetails", "Home", new { pair = "USD/CAD" })"
+                           class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <strong>USD/CAD</strong>
+                                <span>1.3520</span>
+                            </div>
+                            <small class="text-muted">US Dollar / Canadian Dollar</small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function refreshData() {
+            location.reload();
+        }
+
+        function convertCurrency() {
+            const amount = parseFloat(document.getElementById('convertAmount').value);
+            const fromCurrency = document.getElementById('convertFrom').value;
+            const rate = @Model.ExchangeRate;
+
+            if (fromCurrency === '@Model.FromCurrency') {
+                const result = amount * rate;
+                document.getElementById('conversionResult').innerHTML =
+                    `${amount.toFixed(2)} @Model.FromCurrency = ${result.toFixed(4)} @Model.ToCurrency`;
+            } else {
+                const result = amount / rate;
+                document.getElementById('conversionResult').innerHTML =
+                    `${amount.toFixed(2)} @Model.ToCurrency = ${result.toFixed(4)} @Model.FromCurrency`;
+            }
+        }
+
+        // Initialize converter
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('convertAmount').addEventListener('input', convertCurrency);
+            document.getElementById('convertFrom').addEventListener('change', convertCurrency);
+        });
+    </script>
+}

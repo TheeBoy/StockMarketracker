@@ -1,0 +1,134 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Stock Market Tracker</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/StockMarketTracker.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        .positive { color: #28a745; font-weight: bold; }
+        .negative { color: #dc3545; font-weight: bold; }
+        .stock-card { transition: transform 0.2s; }
+        .stock-card:hover { transform: translateY(-5px); }
+        .search-box { max-width: 600px; margin: 0 auto; }
+        .market-status { font-size: 0.9rem; }
+        .last-updated { font-size: 0.8rem; color: #6c757d; }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="fas fa-chart-line"></i> Stock Market Tracker
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">
+                                <i class="fas fa-home"></i> Home
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Search">
+                                <i class="fas fa-search"></i> Search
+                            </a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-chart-bar"></i> Markets
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" onclick="searchStock('AAPL')">Stocks</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="searchCurrency('EUR/USD')">Currencies</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="searchCommodity('GC=F')">Commodities</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                    <div class="d-flex">
+                        <div class="market-status bg-success text-white px-3 py-1 rounded me-3">
+                            <i class="fas fa-clock"></i> Market Open
+                        </div>
+                        <form class="d-flex" asp-controller="Home" asp-action="Search" method="get">
+                            <input class="form-control me-2" type="search" name="query" placeholder="Search symbol..." aria-label="Search">
+                            <button class="btn btn-outline-light" type="submit">Search</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted bg-dark">
+        <div class="container py-3">
+            <div class="row">
+                <div class="col-md-6">
+                    &copy; 2024 - Stock Market Tracker - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                </div>
+                <div class="col-md-6 text-end">
+                    <span class="last-updated">
+                        Data provided by Alpha Vantage &nbsp;
+                        <i class="fas fa-sync-alt"></i> Last updated: @DateTime.Now.ToString("MMM dd, yyyy HH:mm")
+                    </span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        function searchStock(symbol) {
+            window.location.href = '@Url.Action("StockDetails", "Home")?symbol=' + symbol;
+        }
+
+        function searchCurrency(pair) {
+            window.location.href = '@Url.Action("CurrencyDetails", "Home")?pair=' + pair;
+        }
+
+        function searchCommodity(symbol) {
+            window.location.href = '@Url.Action("CommodityDetails", "Home")?symbol=' + symbol;
+        }
+
+        function formatNumber(num) {
+            if (num >= 1000000000) {
+                return (num / 1000000000).toFixed(2) + 'B';
+            }
+            if (num >= 1000000) {
+                return (num / 1000000).toFixed(2) + 'M';
+            }
+            if (num >= 1000) {
+                return (num / 1000).toFixed(2) + 'K';
+            }
+            return num.toFixed(2);
+        }
+
+        $(document).ready(function() {
+            // Auto-refresh every 60 seconds
+            setInterval(function() {
+                $('.last-updated').html('<i class="fas fa-sync-alt fa-spin"></i> Updating...');
+                setTimeout(function() {
+                    $('.last-updated').html('<i class="fas fa-sync-alt"></i> Last updated: ' + new Date().toLocaleString());
+                }, 2000);
+            }, 60000);
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
